@@ -20,7 +20,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { PitchConfig } from '../sim/config';
 import { Rng } from '../core/rng';
 import type { SurfaceTextures } from './environment';
-import { adBoardTexture, crowdAtlas, glowTexture, grassDetailTexture, netTexture, pitchPatternTexture, seatsTexture } from './textures';
+import { CENTRE_DECAL_ASPECT, adBoardTexture, centreLogoTexture, crowdAtlas, glowTexture, grassDetailTexture, netTexture, pitchPatternTexture, seatsTexture } from './textures';
 
 /** Kick-off time: changes the sky, lighting, floodlights and colour grade (a player setting). */
 export type TimeOfDay = 'night' | 'day' | 'dusk';
@@ -289,7 +289,7 @@ export class Stadium {
     const pattern = this.track(pitchPatternTexture(p.length, p.width, stripes));
     const surf = this.opts.surface ?? null;
     const night = this.opts.timeOfDay === 'night' ? 1 : this.opts.timeOfDay === 'dusk' ? 0.5 : 0;
-    const mat = new THREE.MeshStandardMaterial({ color: 0x4f9a3c, roughness: 0.88, metalness: 0 });
+    const mat = new THREE.MeshStandardMaterial({ color: 0x3fa02d, roughness: 0.88, metalness: 0 });
     if (surf) {
       // Photo-scanned turf (ambientCG Grass005, CC0): normal + roughness; colour is used as luminance detail.
       const tile = 3.2;
@@ -340,7 +340,7 @@ export class Stadium {
           float parity = mod(floor(vWPos.x / uStripeW), 2.0) * 2.0 - 1.0;
           vec3 viewV = normalize(cameraPosition - vWPos);
           float lean = normalize(viewV.xz + vec2(1e-4)).x;
-          float stripe = parity * (0.11 + 0.08 * lean);
+          float stripe = parity * (0.17 + 0.08 * lean);
           float cross = (mod(floor(vWPos.z / (uStripeW * 1.6)), 2.0) * 2.0 - 1.0) * 0.022;
           vec3 grass = diffuseColor.rgb * (1.0 + detail + macro) * (1.0 + (stripe + cross) * inside);
           float wear = clamp((pat.r - pat.b) * 3.0, 0.0, 1.0) * inside;
@@ -353,7 +353,7 @@ export class Stadium {
         `,
         );
     };
-    mat.customProgramCacheKey = () => 'pitch-v3-' + (surf ? 't' : 'p');
+    mat.customProgramCacheKey = () => 'pitch-v4-' + (surf ? 't' : 'p');
     const geo = new THREE.PlaneGeometry(L, W, 1, 1);
     geo.rotateX(-Math.PI / 2);
     // Tangents for the normal map come from the UVs; flip V so the turf normal faces up correctly.
@@ -455,6 +455,27 @@ export class Stadium {
     this.group.add(mesh);
     this.track(merged);
     this.track(mat);
+
+    // GREEN TURF branding in the centre circle: [logo] GREEN TURF (GREEN green, TURF white), readable from the
+    // broadcast camera (+z side). Purely visual: a transparent decal just above the markings.
+    const decalW = Math.min(p.centerCircleRadius * 2 * 0.86, 13);
+    const decalGeo = new THREE.PlaneGeometry(decalW, decalW / CENTRE_DECAL_ASPECT);
+    decalGeo.rotateX(-Math.PI / 2);
+    const decalMat = new THREE.MeshStandardMaterial({
+      map: this.track(centreLogoTexture()),
+      transparent: true,
+      roughness: 0.9,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -4,
+      polygonOffsetUnits: -4,
+    });
+    const decal = new THREE.Mesh(decalGeo, decalMat);
+    decal.position.y = 0.011;
+    decal.receiveShadow = true;
+    this.group.add(decal);
+    this.track(decalGeo);
+    this.track(decalMat);
   }
 
   private buildGoal(side: 1 | -1): void {
