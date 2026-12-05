@@ -11,6 +11,7 @@
 import * as THREE from 'three';
 import { Rng } from '../core/rng';
 import { BRAND } from '../brand';
+import { BRAND_GREEN, BRAND_WHITE, drawLockup, loadBrandLogo } from './brandLogo';
 
 /**
  * Procedurally generated textures. Everything visual is generated at runtime,
@@ -207,6 +208,14 @@ interface Panel {
   fg: string;
   accentText?: string;
   accent?: string;
+  /** GREEN TURF panels: words drawn as [text, colour], with the logo image beside them. */
+  segs?: readonly (readonly [string, string])[];
+  logo?: boolean;
+}
+
+/** "GREEN TURF ARENA" → [["GREEN", green], ["TURF", white], ["ARENA", white]]: the first word is green, the rest white. */
+function brandSegs(text: string): readonly (readonly [string, string])[] {
+  return text.split(' ').map((w, i) => [w, i === 0 ? BRAND_GREEN : BRAND_WHITE] as const);
 }
 
 /** Fictional sponsors (and the game's own name) on the stadium's LED boards. */
@@ -216,8 +225,8 @@ const SPONSORS: Panel[] = [
   { text: 'ORBIT AIR', bg: '#1e3a8a', fg: '#fde047' },
   { text: 'KITE BANK', bg: '#065f46', fg: '#ffffff' },
   { text: 'LUMEN ENERGY', bg: '#f59e0b', fg: '#111827' },
-  { text: BRAND.boardText, bg: '#0a1a10', fg: '#4ade80' },
-  { text: BRAND.stadiumName, bg: '#0f5132', fg: '#ffffff' },
+  { text: BRAND.boardText, bg: '#07110a', fg: BRAND_WHITE, segs: brandSegs(BRAND.boardText), logo: true },
+  { text: BRAND.stadiumName, bg: '#0a1a10', fg: BRAND_WHITE, segs: brandSegs(BRAND.stadiumName), logo: true },
   { text: 'TERRA BOOTS', bg: '#7c3aed', fg: '#ffffff' },
   { text: 'HARBOUR RAIL', bg: '#0b1530', fg: '#e2e8f0' },
   { text: 'QUICKSHIP', bg: '#e11d48', fg: '#fff1f2' },
@@ -235,7 +244,7 @@ export function adBoardTexture(): THREE.CanvasTexture {
     H = 64;
   const panels = sitePanels.length ? [...SPONSORS.slice(0, 4), ...sitePanels, ...SPONSORS.slice(4)] : SPONSORS;
   const [c, ctx] = canvas(panelW * panels.length, H);
-  panels.forEach((s, i) => {
+  const drawPanel = (s: Panel, i: number, logo: HTMLImageElement | null) => {
     const x = i * panelW;
     const g = ctx.createLinearGradient(x, 0, x, H);
     g.addColorStop(0, s.bg);
@@ -244,7 +253,10 @@ export function adBoardTexture(): THREE.CanvasTexture {
     ctx.fillRect(x, 0, panelW, H);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    if (s.accentText) {
+    if (s.segs) {
+      // GREEN TURF: GREEN in green, TURF in white, logo beside the words.
+      drawLockup(ctx, x + panelW / 2, H / 2, panelW - 40, H - 14, s.segs, s.logo ? logo : null, false);
+    } else if (s.accentText) {
       // Two-tone wordmark: the text, then the accent part in the accent colour, with an accent rule below.
       ctx.font = '800 36px "Inter Variable", Inter, "Segoe UI", Helvetica, Arial, sans-serif';
       const accent = s.accent ?? '#60a5fa';
@@ -265,8 +277,36 @@ export function adBoardTexture(): THREE.CanvasTexture {
     // LED scanlines.
     ctx.fillStyle = 'rgba(0,0,0,0.18)';
     for (let y = 0; y < H; y += 3) ctx.fillRect(x, y, panelW, 1);
-  });
+  };
+  panels.forEach((s, i) => drawPanel(s, i, null));
   const t = toTexture(c, true, true);
+  // Add the logo image beside the GREEN TURF words once it has loaded (text-only if the file is missing).
+  void loadBrandLogo().then((logo) => {
+    if (!logo) return;
+    panels.forEach((s, i) => s.logo && drawPanel(s, i, logo));
+    t.needsUpdate = true;
+  });
+  return t;
+}
+
+/** Decal for the centre circle: [logo] GREEN TURF, GREEN in green and TURF in white. Transparent background. */
+export const CENTRE_DECAL_ASPECT = 2.4;
+export function centreLogoTexture(): THREE.CanvasTexture {
+  const W = 1536,
+    H = Math.round(W / CENTRE_DECAL_ASPECT);
+  const [c, ctx] = canvas(W, H);
+  const draw = (logo: HTMLImageElement | null) => {
+    ctx.clearRect(0, 0, W, H);
+    drawLockup(ctx, W / 2, H / 2, W * 0.94, H * 0.66, [['GREEN', BRAND_GREEN], ['TURF', BRAND_WHITE]], logo, true);
+  };
+  draw(null);
+  const t = toTexture(c, true);
+  t.anisotropy = 16;
+  void loadBrandLogo().then((logo) => {
+    if (!logo) return;
+    draw(logo);
+    t.needsUpdate = true;
+  });
   return t;
 }
 
