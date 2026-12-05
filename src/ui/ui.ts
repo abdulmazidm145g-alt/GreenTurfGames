@@ -256,7 +256,7 @@ export class UI {
       'error',
       el(`<div class="screen dim"><div class="panel error-box">
       <h2>Can't start the game</h2><p>${escapeHtml(message)}</p>
-      <p style="color:var(--muted)">${escapeHtml(BRAND.name)} needs a browser with WebGL2 (recent Chrome, Edge, Firefox or Safari) and hardware acceleration enabled.</p>
+      <p style="color:var(--muted)">${brandHtml()} needs a browser with WebGL2 (recent Chrome, Edge, Firefox or Safari) and hardware acceleration enabled.</p>
     </div></div>`),
     );
     this.setScreen('error');
@@ -304,7 +304,7 @@ export class UI {
         </div>
       </nav>
       <div class="footer"><span class="pill">${pad ? 'Controller: ' + escapeHtml(pad.slice(0, 40)) : 'Keyboard · controller · touch'}</span><span class="spacer"></span>
-        <span class="byline">${escapeHtml(BRAND.name)} — based on <a href="${BRAND.basedOnUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(BRAND.basedOn)}</a> by <a href="${BRAND.maintainerUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(BRAND.maintainer)}</a>${sourceLink(' · ')}</span></div>
+        <span class="byline">${brandHtml(true)} — based on <a href="${BRAND.basedOnUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(BRAND.basedOn)}</a> by <a href="${BRAND.maintainerUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(BRAND.maintainer)}</a>${sourceLink(' · ')}</span></div>
     </div>`),
     );
     this.hide();
@@ -433,18 +433,18 @@ export class UI {
     this.mount(
       'about',
       el(`<div class="screen dim about"><div class="panel about-panel">
-      <h2>About ${escapeHtml(BRAND.name)}</h2>
+      <h2>About ${brandHtml(true)}</h2>
       <div class="about-grid">
         <div class="portrait">${picture}</div>
         <div>
-          <p>${escapeHtml(BRAND.name)} is a branded version of <a href="${BRAND.basedOnUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(BRAND.basedOn)}</a>, the free, open-source 3D football game created by ${escapeHtml(BRAND.basedOnAuthor)}. The football simulation, physics, AI, animation and rules are the original work of that project; ${escapeHtml(BRAND.name)} adds its own branding, interface styling and mobile packaging. Home stadium: ${escapeHtml(BRAND.stadiumName)}.</p>
+          <p>${brandHtml()} is a branded version of <a href="${BRAND.basedOnUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(BRAND.basedOn)}</a>, the free, open-source 3D football game created by ${escapeHtml(BRAND.basedOnAuthor)}. The football simulation, physics, AI, animation and rules are the original work of that project; ${brandHtml()} adds its own branding, interface styling and mobile packaging. Home stadium: ${escapeHtml(BRAND.stadiumName)}.</p>
           <p>The original project was developed with AI assistance and reviewed by its author, so you may well find bugs or odd choices.</p>
           <p class="byline-big">Original game created by <a href="${escapeHtml(BRAND.maintainerUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(BRAND.maintainer)}</a>${sourceLink(' · ')}</p>
         </div>
       </div>
       <details class="credits"><summary>Credits &amp; licences</summary>
         <p>3D characters &amp; animations: Quaternius (CC0). Turf textures: ambientCG (CC0). Crowd and match sounds: Freesound contributors (CC0). Flags: flag-icons (MIT). Font: Inter (SIL OFL). Engine: three.js (MIT). Teams, kits, names and sponsors are generic or fictional — no official crests, kits or player likenesses.</p>
-        <p>${escapeHtml(BRAND.name)} is a modified version of ${escapeHtml(BRAND.basedOn)}, © ${escapeHtml(BRAND.basedOnAuthor)}, distributed under the <a href="https://www.eclipse.org/legal/epl-2.0/" target="_blank" rel="noopener noreferrer">Eclipse Public License 2.0</a>. Not affiliated with the Eclipse Foundation or the original author. <a href="${base}NOTICE.txt" target="_blank" rel="noopener">Licences and notices</a>. ${typeof __REPO_URL__ === 'string' && __REPO_URL__ ? `<a href="${__REPO_URL__}" target="_blank" rel="noopener noreferrer">Source code on GitHub</a> — contributions welcome.` : ''}${portrait?.note ? ` ${escapeHtml(portrait.note)}` : ''}</p>
+        <p>${brandHtml()} is a modified version of ${escapeHtml(BRAND.basedOn)}, © ${escapeHtml(BRAND.basedOnAuthor)}, distributed under the <a href="https://www.eclipse.org/legal/epl-2.0/" target="_blank" rel="noopener noreferrer">Eclipse Public License 2.0</a>. Not affiliated with the Eclipse Foundation or the original author. <a href="${base}NOTICE.txt" target="_blank" rel="noopener">Licences and notices</a>. ${typeof __REPO_URL__ === 'string' && __REPO_URL__ ? `<a href="${__REPO_URL__}" target="_blank" rel="noopener noreferrer">Source code on GitHub</a> — contributions welcome.` : ''}${portrait?.note ? ` ${escapeHtml(portrait.note)}` : ''}</p>
         <p class="version">Version ${typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : 'dev'}</p>
       </details>
       <div class="row end" style="margin-top:16px"><button class="btn primary" data-action="back">Back</button></div>
@@ -847,7 +847,7 @@ export class UI {
     this.mount(
       'tutorialOffer',
       el(`<div class="screen dim"><div class="panel" style="text-align:center;max-width:480px">
-      <h2>Welcome to ${escapeHtml(BRAND.name)}</h2>
+      <h2>Welcome to ${brandHtml(true)}</h2>
       <p style="color:var(--muted);line-height:1.6">New here? Take the 60-second interactive tutorial to learn moving, passing, shooting and skills on the training pitch. You can find it on the menu any time.</p>
       <div class="modal-actions"><button class="btn primary center" data-action="tutorial">Start tutorial</button>${decline}</div>
     </div></div>`),
@@ -1755,11 +1755,19 @@ function logoHtml(menu: boolean): string {
   const [words, emphasis] = BRAND.logoLines;
   const tag = menu ? 'h1' : 'div';
   const base = import.meta.env?.BASE_URL ?? './';
-  // The logo image (BRAND.logoPath) sits above the text wordmark. If the file is missing, a capture-phase
-  // error listener (see `watchLogoErrors`; inline handlers are blocked by the CSP) removes it and the
-  // wordmark alone is the logo.
+  // Lockup: [logo image] GREEN / TURF. GREEN is green, TURF is white (CSS .l1 / .l2). If the logo file
+  // (BRAND.logoPath) is missing, a capture-phase error listener (`watchLogoErrors`; inline handlers are blocked by the
+  // CSP) removes the <img> and the words alone are the logo.
   const img = `<img class="logo-img" src="${base}${BRAND.logoPath}" alt="" decoding="async">`;
-  return `<div class="logo">${img}<${tag} class="mark"${menu ? '' : ' role="img"'} aria-label="${escapeHtml(BRAND.name)}"><span class="l1" aria-hidden="true">${escapeHtml(words)}</span><span class="l2" aria-hidden="true">${escapeHtml(emphasis)}</span></${tag}><span class="tag">${escapeHtml(BRAND.tagline)}</span>${menu ? '<span class="beam"></span>' : ''}</div>`;
+  return `<div class="logo"><div class="lockup">${img}<${tag} class="mark"${menu ? '' : ' role="img"'} aria-label="${escapeHtml(BRAND.name)}"><span class="l1" aria-hidden="true">${escapeHtml(words)}</span><span class="l2" aria-hidden="true">${escapeHtml(emphasis)}</span></${tag}></div><span class="tag">${escapeHtml(BRAND.tagline)}</span>${menu ? '<span class="beam"></span>' : ''}</div>`;
+}
+
+/** The game's name in running text and headings: GREEN in green, TURF in white, optionally with the logo beside it. */
+function brandHtml(withLogo = false): string {
+  const [first, ...rest] = BRAND.name.split(' ');
+  const base = import.meta.env?.BASE_URL ?? './';
+  const img = withLogo ? `<img class="brand-img" src="${base}${BRAND.logoPath}" alt="" decoding="async">` : '';
+  return `<span class="brand-name">${img}<span class="bt-green">${escapeHtml(first ?? '')}</span>${rest.length ? ` <span class="bt-white">${escapeHtml(rest.join(' '))}</span>` : ''}</span>`;
 }
 
 /** Removes a logo image that failed to load, so the text wordmark stands alone. Image errors don't bubble: capture phase. */
@@ -1768,7 +1776,7 @@ export function watchLogoErrors(doc: Document = document): void {
     'error',
     (e) => {
       const t = e.target;
-      if (t instanceof HTMLImageElement && t.classList.contains('logo-img')) t.remove();
+      if (t instanceof HTMLImageElement && (t.classList.contains('logo-img') || t.classList.contains('brand-img'))) t.remove();
     },
     true,
   );
