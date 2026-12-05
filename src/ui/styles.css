@@ -2719,23 +2719,80 @@ a:focus-visible {
 }
 
 
-/* ---------- GREEN TURF logo image ---------- */
-/* The logo image (src/brand.ts → logoPath) scales with the viewport; transparent PNG shows the dark background. */
+/* ---------- GREEN TURF logo lockup: [logo] GREEN (green) / TURF (white) ---------- */
+/* The logo image (src/brand.ts → logoPath) scales with the viewport; a transparent PNG shows the dark background. */
+.logo .lockup {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 1.6vw, 22px);
+  max-width: 94vw;
+}
+.menu .logo .lockup {
+  justify-content: flex-start;
+}
 .logo .logo-img {
   display: block;
+  flex: none;
   width: auto;
-  height: auto;
-  max-width: min(260px, 52vw);
-  max-height: clamp(56px, 16vh, 150px);
-  margin: 0 auto 10px;
+  height: clamp(72px, 13vw, 170px);
+  max-width: 34vw;
+  margin: 0;
   object-fit: contain;
 }
-.menu .logo .logo-img {
-  margin-left: 0;
+.logo .mark {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
 }
-@media (max-height: 480px) {
+.logo .l1,
+.menu .logo .l1 {
+  display: block;
+  font-size: clamp(38px, 7vw, 96px);
+  line-height: 0.92;
+  background: linear-gradient(180deg, #4ade80 20%, #16a34a);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.logo .l2,
+.menu .logo .l2 {
+  display: block;
+  font-size: clamp(38px, 7vw, 96px);
+  line-height: 0.92;
+  padding-right: 0;
+  background: linear-gradient(180deg, #ffffff 30%, #d9e2dc);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@media (max-height: 600px) {
   .logo .logo-img {
-    max-height: 44px;
-    margin-bottom: 4px;
+    height: clamp(48px, 20vh, 90px);
   }
+  .logo .l1,
+  .logo .l2,
+  .menu .logo .l1,
+  .menu .logo .l2 {
+    font-size: clamp(26px, 5.6vw, 54px);
+  }
+}
+/* Name inside text and headings. */
+.brand-name {
+  white-space: nowrap;
+}
+.brand-name .bt-green {
+  color: #22c55e;
+  font-weight: 800;
+}
+.brand-name .bt-white {
+  color: #ffffff;
+  font-weight: 800;
+}
+.brand-name .brand-img {
+  display: inline-block;
+  height: 1.5em;
+  width: auto;
+  vertical-align: middle;
+  margin-right: 0.35em;
 }
