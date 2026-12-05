@@ -20,12 +20,11 @@ or the original author. The football simulation, physics, AI, animation, rules, 
 | `GREEN_TURF.md` | This file |
 
 ## Logo — action required
-The supplied URL `https://i.postimg.cc/FRNWczwd/34482-removebg-preview.pngeta` ends in `.pngeta`, which looks like a typo,
-and I could not download it (no internet in my build environment), so **no logo file is included and none was substituted**.
-1. Download the real PNG (probably `.../34482-removebg-preview.png`).
-2. Save it as `public/assets/brand/green-turf-logo.png`.
-3. Rebuild. It appears in the main menu and loading screen. Until then the text wordmark GREEN TURF is shown.
-To use another file name, change `logoPath` in `src/brand.ts`. For a favicon from the logo, replace `public/favicon.svg` / `apple-touch-icon.png`.
+The logo URL is `https://i.postimg.cc/FRNWczwd/34482-removebg-preview.png`. My build environment has no internet, so I could not download it and no logo file is included.
+1. Download that PNG on your computer.
+2. Save it as `public/assets/brand/green-turf-logo.png` (exact name, lower case).
+3. Run the build. The logo then appears beside GREEN TURF in the menu, loading screen, About/Welcome headings, stadium LED boards and the centre circle of the pitch.
+Until the file exists, the same places show the GREEN (green) TURF (white) text only. To use another file name change `logoPath` in `src/brand.ts`.
 
 ## Build
 ```bash
